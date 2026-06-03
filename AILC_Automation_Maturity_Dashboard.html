@@ -1,0 +1,331 @@
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f0f2f5;--surface:#fff;--surface2:#f7f8fa;--border:#e2e6ea;--border2:#eaecef;
+    --text:#111827;--text2:#374151;--text3:#9ca3af;--accent:#1d4ed8;--accent-bg:#eff6ff;
+    --s0:#b91c1c;--s0soft:#fef2f2;--s1:#d97706;--s1soft:#fef3c7;
+    --s2:#166534;--s2soft:#f0fdf4;--s3:#1e40af;--s3soft:#eff6ff;--na:#6b7280;--nasoft:#f9fafb;
+    --puppet:#6d28d9;--delphix:#0369a1;--sa:#c2410c;--devtools:#be185d;--p4:#15803d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+  .topbar{background:#1e3a8a;padding:0 20px;display:flex;align-items:center;gap:12px;height:50px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .topbar-logo{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:#93c5fd;letter-spacing:.14em;text-transform:uppercase}
+  .topbar-sep{width:1px;height:16px;background:rgba(255,255,255,.2)}
+  .topbar-title{font-size:13px;font-weight:500;color:#e0f2fe}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .badge-count{background:#3b82f6;color:#fff;font-family:'DM Mono',monospace;font-size:11px;padding:2px 10px;border-radius:20px}
+  .shell{display:flex;min-height:calc(100vh - 50px)}
+  .sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:16px 14px;display:flex;flex-direction:column;gap:18px}
+  .main{flex:1;padding:18px 20px;overflow:hidden}
+  .filter-group label{display:block;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+  .select-wrap{position:relative}
+  .select-wrap::after{content:'▾';position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:11px}
+  select{width:100%;appearance:none;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 26px 7px 9px;cursor:pointer;outline:none}
+  select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+  .legend{display:flex;flex-direction:column;gap:6px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}
+  .legend-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+  .summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .summary-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .sc-label{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+  .sc-val{font-size:24px;font-weight:600;line-height:1}
+  .sc-sub{font-size:11px;color:var(--text3);margin-top:4px}
+  .section-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid var(--border2)}
+  .section-header h2{font-size:13px;font-weight:600;color:var(--text2)}
+  .sh-count{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:1px 7px}
+  .bu-progress-section{margin-bottom:18px}
+  .bu-bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
+  .bu-bar-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .bu-bar-header{display:flex;align-items:center;gap:7px;margin-bottom:9px;font-size:12px;font-weight:600;color:var(--text)}
+  .bar-track{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;display:flex;gap:1px;margin-bottom:7px}
+  .bar-seg{height:100%;border-radius:2px}
+  .bar-legend{display:flex;gap:8px;flex-wrap:wrap}
+  .bar-legend-item{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:3px}
+  .bar-legend-dot{width:6px;height:6px;border-radius:2px}
+  .tab-nav{display:flex;margin-bottom:18px;border-bottom:2px solid var(--border)}
+  .tab-btn{padding:9px 20px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text3);background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+  .usage-summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .usage-bu-section{margin-bottom:20px}
+  .usage-table-wrap{overflow-x:auto;border-radius:0 0 9px 9px;border:1px solid var(--bu-border);border-top:none}
+  table.usage-table{width:100%;border-collapse:collapse;font-size:12px}
+  .usage-table thead tr{background:#f0f4ff}
+  .usage-table thead th{padding:7px 9px;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);border-bottom:1px solid var(--border);text-align:center;white-space:nowrap}
+  .usage-table thead th.col-product{text-align:left}
+  .usage-table thead th.group-header{background:var(--bu-bg,#f0f4ff);color:var(--bu-color,var(--accent));font-weight:600;border-bottom:2px solid var(--bu-color,var(--accent))}
+  .usage-table tbody tr{border-bottom:1px solid var(--border2)}
+  .usage-table tbody tr:hover{background:var(--surface2)}
+  .usage-table td{padding:7px 9px;text-align:center;color:var(--text);white-space:nowrap}
+  .usage-table td.col-product{text-align:left;font-weight:500;white-space:normal}
+  .pct-bar-cell{min-width:80px}
+  .pct-bar-wrap{display:flex;align-items:center;gap:5px}
+  .pct-bar-bg{flex:1;height:5px;background:var(--border2);border-radius:3px;overflow:hidden}
+  .pct-bar-fill{height:100%;border-radius:3px}
+  .pct-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);width:26px;text-align:right}
+  .runs-badge{display:inline-block;background:var(--accent-bg);color:var(--accent);font-family:'DM Mono',monospace;font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;border:1px solid #bfdbfe}
+  .bu-section{margin-bottom:20px}
+  .bu-section-header{display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--bu-bg);border:1px solid var(--bu-border);border-radius:9px 9px 0 0;border-bottom:2px solid var(--bu-color)}
+  .bu-section-dot{width:9px;height:9px;border-radius:50%;background:var(--bu-color);flex-shrink:0}
+  .bu-section-name{font-size:13px;font-weight:700;color:var(--bu-color)}
+  .bu-section-count{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-left:3px}
+  .bu-section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:9px;padding:10px;background:var(--surface2);border:1px solid var(--bu-border);border-top:none;border-radius:0 0 9px 9px}
+  .product-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:box-shadow .15s,border-color .15s}
+  .product-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.08);border-color:#93c5fd}
+  .pc-header{padding:10px 13px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:7px;background:var(--surface2)}
+  .pc-bu-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .pc-product{font-size:12px;font-weight:600;color:var(--text)}
+  .pc-body{padding:10px 13px;display:flex;flex-direction:column;gap:8px}
+  .track-block{background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:7px 9px;display:flex;flex-direction:column;gap:5px}
+  .track-block-header{display:flex;align-items:center;justify-content:space-between}
+  .track-label{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em}
+  .track-na-badge{font-family:'DM Mono',monospace;font-size:10px;color:var(--na);background:var(--nasoft);border:1px solid #e5e7eb;border-radius:4px;padding:2px 6px}
+  .track-stages{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px}
+  .track-stage-box{display:flex;flex-direction:column;gap:2px}
+  .track-stage-box-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+  .stage-pill{font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;white-space:nowrap;border:1px solid transparent;display:inline-block}
+  .track-arrow{color:var(--text3);font-size:13px;text-align:center;flex-shrink:0}
+  .pc-comment{font-size:11px;color:var(--text3);line-height:1.5;padding-top:7px;border-top:1px solid var(--border2);font-style:italic}
+  .no-results{grid-column:1/-1;padding:40px;text-align:center;color:var(--text3)}
+  .s0{background:var(--s0soft);color:var(--s0);border-color:#fecaca}
+  .s1{background:var(--s1soft);color:var(--s1);border-color:#fcd34d}
+  .s2{background:var(--s2soft);color:var(--s2);border-color:#bbf7d0}
+  .s3{background:var(--s3soft);color:var(--s3);border-color:#bfdbfe}
+  .sna{background:var(--nasoft);color:var(--na);border-color:#e5e7eb}
+  .dot-puppet{background:var(--puppet)}.dot-delphix{background:var(--delphix)}.dot-sa{background:var(--sa)}.dot-devtools{background:var(--devtools)}.dot-p4{background:var(--p4)}
+</style>
+
+<div class="topbar">
+  <span class="topbar-logo">AILC</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-title">Automation Maturity Dashboard</span>
+  <div class="topbar-right">
+    <span style="font-size:12px;color:#93c5fd;font-family:'DM Mono',monospace">37 products</span>
+    <span class="badge-count" id="badge-count">37</span>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="filter-group">
+      <label>Business Unit</label>
+      <div class="select-wrap">
+        <select id="bu-select">
+          <option value="all">All BUs</option>
+          <option value="Puppet">Puppet</option>
+          <option value="Delphix">Delphix</option>
+          <option value="SA">SA</option>
+          <option value="DevTools">DevTools</option>
+          <option value="P4">P4</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-group">
+      <label>Workflow Automation Type</label>
+      <div class="select-wrap">
+        <select id="type-select">
+          <option value="all">All types</option>
+          <option value="cve">CVE Fix</option>
+          <option value="pen">Pen Test Fix</option>
+          <option value="sup">Support Tickets</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-group">
+      <label>Maturity Legend</label>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--s0)"></span>S0 · Manual</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--s1)"></span>S1 · AI Assisted</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--s2)"></span>S2 · Single Agent</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--s3)"></span>S3 · Multi-Agent</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--na)"></span>N/A</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="maturity">📊 Maturity Status</button>
+      <button class="tab-btn" data-tab="usage">📈 Usage & Impact</button>
+    </div>
+    <div class="tab-panel active" id="tab-maturity">
+      <div class="summary-row" id="summary-row"></div>
+      <div class="bu-progress-section">
+        <div class="section-header"><h2>Current Stage Distribution by BU</h2></div>
+        <div class="bu-bars" id="bu-bars"></div>
+      </div>
+      <div class="section-header"><h2>Products</h2><span class="sh-count" id="product-count">37 shown</span></div>
+      <div id="product-grid"></div>
+    </div>
+    <div class="tab-panel" id="tab-usage">
+      <div class="usage-summary-row" id="usage-summary-row"></div>
+      <div id="usage-content"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const DATA=[
+  {bu:"Puppet",product:"Puppet Enterprise",cve_cur:"S1",cve_goal:"S2",cve_target:"Sep 2026",pen_cur:"S0",pen_goal:"S2",pen_target:"Jul 2026",sup_cur:"S1",sup_goal:"S2",sup_target:"Aug 2026",comment:"Version bump skill for CVEs planned via Mend MCP. Pen test via ship ticket skill. Support ticket skill started."},
+  {bu:"Puppet",product:"Puppet Core",cve_cur:"S1",cve_goal:"S2",cve_target:"Sep 2026",pen_cur:"S0",pen_goal:"S2",pen_target:"Jul 2026",sup_cur:"S1",sup_goal:"S2",sup_target:"Aug 2026",comment:"No UI — pen tests not applicable. Support ticket skill started."},
+  {bu:"Puppet",product:"Agents",cve_cur:"S0",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S0",pen_goal:"S2",pen_target:"Jul 2026",sup_cur:"S0",sup_goal:"S2",sup_target:"Jul 2026",comment:"No UI — pen tests not applicable."},
+  {bu:"Puppet",product:"SCM / SCE",cve_cur:"S2",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S0",pen_goal:"S2",pen_target:"Jul 2026",sup_cur:"S2",sup_goal:"S2",sup_target:"Jul 2026",comment:""},
+  {bu:"Puppet",product:"Unified Compliance (UC)",cve_cur:"S0",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S0",pen_goal:"S2",pen_target:"Jul 2026",sup_cur:"S0",sup_goal:"S2",sup_target:"Jul 2026",comment:""},
+  {bu:"Delphix",product:"Continuous Data",cve_cur:"S1",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S1",pen_goal:"S2",pen_target:"Jul 2026",sup_cur:"S1",sup_goal:"S2",sup_target:"Jul 2026",comment:"AI triage not yet in place. OBRs Q2/Q3."},
+  {bu:"Delphix",product:"Synthetic Data",cve_cur:"S1",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S1",pen_goal:"S2",pen_target:"Sep 2026",sup_cur:"S1",sup_goal:"S2",sup_target:"Sep 2026",comment:"CVE-MASTER hackathon planned. OBRs Q3."},
+  {bu:"Delphix",product:"DCT Core",cve_cur:"S1",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S1",pen_goal:"S2",pen_target:"Jul 2026",sup_cur:"S1",sup_goal:"S2",sup_target:"Jul 2026",comment:"Pen test vulns via Jira. CVE AI remediation human-triggered. OBRs Q3."},
+  {bu:"Delphix",product:"Continuous Compliance",cve_cur:"S1",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S1",pen_goal:"S2",pen_target:"Sep 2026",sup_cur:"S1",sup_goal:"S2",sup_target:"Sep 2026",comment:"Auto scan in place; WIP for auto remediation PR."},
+  {bu:"Delphix",product:"Hyperscale Compliance",cve_cur:"S1",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S1",pen_goal:"S2",pen_target:"Jul 2026",sup_cur:"S1",sup_goal:"S2",sup_target:"Jul 2026",comment:"CVE/Pen PRs via agents; OBR WIP. Support escalations analysed by agents."},
+  {bu:"SA",product:"Klocwork",cve_cur:"S1",cve_goal:"",cve_target:"",pen_cur:"S1",pen_goal:"",pen_target:"",sup_cur:"S1",sup_goal:"",sup_target:"",comment:""},
+  {bu:"SA",product:"QAC",cve_cur:"S1",cve_goal:"",cve_target:"",pen_cur:"S1",pen_goal:"",pen_target:"",sup_cur:"S1",sup_goal:"",sup_target:"",comment:"QAC engine workflow automation in progress."},
+  {bu:"DevTools",product:"Gliffy",cve_cur:"S1",cve_goal:"S2",cve_target:"Jul 2026",pen_cur:"S1",pen_goal:"S2",pen_target:"Aug 2026",sup_cur:"S1",sup_goal:"S2",sup_target:"Sep 2026",comment:""},
+  {bu:"DevTools",product:"Akana",cve_cur:"S0",cve_goal:"S2",cve_target:"Nov 2026",pen_cur:"S0",pen_goal:"S2",pen_target:"Nov 2026",sup_cur:"S0",sup_goal:"S2",sup_target:"Nov 2026",comment:""},
+  {bu:"DevTools",product:"Zend",cve_cur:"S0",cve_goal:"S1",cve_target:"Sep 2026",pen_cur:"S0",pen_goal:"S1",pen_target:"Sep 2026",sup_cur:"S0",sup_goal:"S1",sup_target:"Sep 2026",comment:""},
+  {bu:"DevTools",product:"Rebel",cve_cur:"S0",cve_goal:"S1",cve_target:"Sep 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Sep 2026",comment:"Rebel products do not undergo Pen Testing."},
+  {bu:"DevTools",product:"OpenLogic",cve_cur:"S0",cve_goal:"S2",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"N/A",sup_goal:"N/A",sup_target:"",comment:"No Pen Testing; no support tickets assigned."},
+  {bu:"DevTools",product:"Components - SourcePro",cve_cur:"S1",cve_goal:"S2",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"DevTools",product:"Components - Views",cve_cur:"S0",cve_goal:"S1",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"DevTools",product:"Components - JViews",cve_cur:"S0",cve_goal:"S1",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"DevTools",product:"Components - Stingray",cve_cur:"S0",cve_goal:"S1",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"DevTools",product:"Components - IMSL",cve_cur:"S0",cve_goal:"S1",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"DevTools",product:"Components - TotalView",cve_cur:"S0",cve_goal:"S1",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"DevTools",product:"Components - PV-WAVE",cve_cur:"S0",cve_goal:"S1",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"DevTools",product:"Components - HydraExpress",cve_cur:"S0",cve_goal:"S1",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"DevTools",product:"Components - HostAccess",cve_cur:"S0",cve_goal:"S1",cve_target:"Nov 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S1",sup_target:"Nov 2026",comment:"No Pen Testing."},
+  {bu:"P4",product:"P4 Server",cve_cur:"S0",cve_goal:"S2",cve_target:"Jun 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S2",sup_target:"Jun 2026",comment:"Vendor pen test quality questioned."},
+  {bu:"P4",product:"P4V",cve_cur:"S0",cve_goal:"S2",cve_target:"H2 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S2",sup_goal:"S2",sup_target:"Done",comment:"Rarely any CVEs; Qt version misreported by Mend. Weekly agent planned H2."},
+  {bu:"P4",product:"P4 CR",cve_cur:"S2",cve_goal:"S2",cve_target:"Done",pen_cur:"S2",pen_goal:"S2",pen_target:"Done",sup_cur:"S2",sup_goal:"S2",sup_target:"Done",comment:"Manual review post automated pre-review. Phasing out as confidence grows."},
+  {bu:"P4",product:"DAM",cve_cur:"S2",cve_goal:"S2",cve_target:"Done",pen_cur:"S0",pen_goal:"S2",pen_target:"Jun 2026",sup_cur:"S0",sup_goal:"S2",sup_target:"Jun 2026",comment:"E2E test runtime (6-8h) and DC/VM connectivity issues block full S2."},
+  {bu:"P4",product:"P4Search",cve_cur:"S2",cve_goal:"S2",cve_target:"Done",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S2",sup_target:"Jun 2026",comment:"Full automation after Playwright migration."},
+  {bu:"P4",product:"P4 Integrations",cve_cur:"S2",cve_goal:"S2",cve_target:"Done",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S2",sup_goal:"S2",sup_target:"Done",comment:""},
+  {bu:"P4",product:"P4 One",cve_cur:"S2",cve_goal:"S2",cve_target:"Done",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S2",sup_target:"Jun 2026",comment:"E2E connectivity issues."},
+  {bu:"P4",product:"P4 Cloud",cve_cur:"S2",cve_goal:"S2",cve_target:"Done",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S2",sup_target:"Jun 2026",comment:"CloudOps handle most support. Engineering agent planned Jun 2026."},
+  {bu:"P4",product:"IPLM Core & VersIC",cve_cur:"S0",cve_goal:"S2",cve_target:"H2 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S2",sup_target:"H2 2026",comment:"E2E test runtime issues."},
+  {bu:"P4",product:"IPLM Web Plan",cve_cur:"S2",cve_goal:"S2",cve_target:"Done",pen_cur:"S0",pen_goal:"S2",pen_target:"Jun 2026",sup_cur:"S2",sup_goal:"S2",sup_target:"Done",comment:"Playwright migration Jul/Aug for full automation."},
+  {bu:"P4",product:"ALM",cve_cur:"S0",cve_goal:"S2",cve_target:"Aug 2026",pen_cur:"N/A",pen_goal:"N/A",pen_target:"",sup_cur:"S0",sup_goal:"S2",sup_target:"Aug 2026",comment:"Agent in works and being tested."},
+];
+const USAGE=[
+  {bu:"Puppet",product:"Puppet Enterprise",cve_fixed:8,cve_total:22,pen_fixed:0,pen_total:5,sup_fixed:18,sup_total:42,runs:12},
+  {bu:"Puppet",product:"Puppet Core",cve_fixed:5,cve_total:14,pen_fixed:0,pen_total:0,sup_fixed:11,sup_total:28,runs:8},
+  {bu:"Puppet",product:"Agents",cve_fixed:2,cve_total:18,pen_fixed:0,pen_total:0,sup_fixed:4,sup_total:19,runs:3},
+  {bu:"Puppet",product:"SCM / SCE",cve_fixed:14,cve_total:17,pen_fixed:0,pen_total:3,sup_fixed:29,sup_total:31,runs:21},
+  {bu:"Puppet",product:"Unified Compliance (UC)",cve_fixed:3,cve_total:11,pen_fixed:0,pen_total:2,sup_fixed:6,sup_total:22,runs:5},
+  {bu:"Delphix",product:"Continuous Data",cve_fixed:19,cve_total:26,pen_fixed:4,pen_total:7,sup_fixed:34,sup_total:58,runs:47},
+  {bu:"Delphix",product:"Synthetic Data",cve_fixed:11,cve_total:19,pen_fixed:2,pen_total:4,sup_fixed:21,sup_total:39,runs:28},
+  {bu:"Delphix",product:"DCT Core",cve_fixed:16,cve_total:21,pen_fixed:5,pen_total:8,sup_fixed:38,sup_total:52,runs:41},
+  {bu:"Delphix",product:"Continuous Compliance",cve_fixed:13,cve_total:20,pen_fixed:3,pen_total:6,sup_fixed:27,sup_total:44,runs:33},
+  {bu:"Delphix",product:"Hyperscale Compliance",cve_fixed:10,cve_total:15,pen_fixed:4,pen_total:5,sup_fixed:22,sup_total:36,runs:29},
+  {bu:"SA",product:"Klocwork",cve_fixed:6,cve_total:12,pen_fixed:3,pen_total:5,sup_fixed:9,sup_total:18,runs:14},
+  {bu:"SA",product:"QAC",cve_fixed:4,cve_total:10,pen_fixed:2,pen_total:4,sup_fixed:7,sup_total:15,runs:11},
+  {bu:"DevTools",product:"Gliffy",cve_fixed:1,cve_total:9,pen_fixed:0,pen_total:3,sup_fixed:2,sup_total:14,runs:2},
+  {bu:"DevTools",product:"Akana",cve_fixed:2,cve_total:11,pen_fixed:0,pen_total:4,sup_fixed:3,sup_total:17,runs:3},
+  {bu:"DevTools",product:"Zend",cve_fixed:1,cve_total:8,pen_fixed:0,pen_total:2,sup_fixed:1,sup_total:12,runs:2},
+  {bu:"DevTools",product:"Rebel",cve_fixed:1,cve_total:6,pen_fixed:0,pen_total:0,sup_fixed:2,sup_total:10,runs:2},
+  {bu:"DevTools",product:"OpenLogic",cve_fixed:2,cve_total:13,pen_fixed:0,pen_total:0,sup_fixed:0,sup_total:0,runs:1},
+  {bu:"DevTools",product:"Components - SourcePro",cve_fixed:3,cve_total:10,pen_fixed:0,pen_total:0,sup_fixed:4,sup_total:15,runs:4},
+  {bu:"DevTools",product:"Components - Views",cve_fixed:1,cve_total:7,pen_fixed:0,pen_total:0,sup_fixed:2,sup_total:11,runs:2},
+  {bu:"DevTools",product:"Components - JViews",cve_fixed:1,cve_total:6,pen_fixed:0,pen_total:0,sup_fixed:2,sup_total:9,runs:2},
+  {bu:"DevTools",product:"Components - Stingray",cve_fixed:1,cve_total:5,pen_fixed:0,pen_total:0,sup_fixed:1,sup_total:8,runs:1},
+  {bu:"DevTools",product:"Components - IMSL",cve_fixed:1,cve_total:4,pen_fixed:0,pen_total:0,sup_fixed:1,sup_total:7,runs:1},
+  {bu:"DevTools",product:"Components - TotalView",cve_fixed:1,cve_total:5,pen_fixed:0,pen_total:0,sup_fixed:2,sup_total:8,runs:2},
+  {bu:"DevTools",product:"Components - PV-WAVE",cve_fixed:1,cve_total:4,pen_fixed:0,pen_total:0,sup_fixed:1,sup_total:6,runs:1},
+  {bu:"DevTools",product:"Components - HydraExpress",cve_fixed:1,cve_total:4,pen_fixed:0,pen_total:0,sup_fixed:1,sup_total:7,runs:1},
+  {bu:"DevTools",product:"Components - HostAccess",cve_fixed:1,cve_total:5,pen_fixed:0,pen_total:0,sup_fixed:1,sup_total:8,runs:1},
+  {bu:"P4",product:"P4 Server",cve_fixed:3,cve_total:18,pen_fixed:0,pen_total:0,sup_fixed:5,sup_total:24,runs:6},
+  {bu:"P4",product:"P4V",cve_fixed:2,cve_total:9,pen_fixed:0,pen_total:0,sup_fixed:31,sup_total:34,runs:18},
+  {bu:"P4",product:"P4 CR",cve_fixed:22,cve_total:25,pen_fixed:9,pen_total:10,sup_fixed:14,sup_total:19,runs:38},
+  {bu:"P4",product:"DAM",cve_fixed:28,cve_total:31,pen_fixed:12,pen_total:13,sup_fixed:3,sup_total:22,runs:42},
+  {bu:"P4",product:"P4Search",cve_fixed:19,cve_total:22,pen_fixed:0,pen_total:0,sup_fixed:16,sup_total:21,runs:24},
+  {bu:"P4",product:"P4 Integrations",cve_fixed:2,cve_total:14,pen_fixed:0,pen_total:0,sup_fixed:3,sup_total:18,runs:4},
+  {bu:"P4",product:"P4 One",cve_fixed:0,cve_total:0,pen_fixed:0,pen_total:0,sup_fixed:4,sup_total:21,runs:3},
+  {bu:"P4",product:"P4 Cloud",cve_fixed:0,cve_total:0,pen_fixed:0,pen_total:0,sup_fixed:6,sup_total:28,runs:5},
+  {bu:"P4",product:"IPLM Core & VersIC",cve_fixed:0,cve_total:0,pen_fixed:0,pen_total:0,sup_fixed:18,sup_total:24,runs:14},
+  {bu:"P4",product:"IPLM Web Plan",cve_fixed:0,cve_total:0,pen_fixed:0,pen_total:0,sup_fixed:2,sup_total:16,runs:2},
+  {bu:"P4",product:"ALM",cve_fixed:0,cve_total:0,pen_fixed:0,pen_total:0,sup_fixed:3,sup_total:19,runs:3},
+];
+const BU_ORDER=['Puppet','Delphix','SA','DevTools','P4'];
+const BU_COLOR={Puppet:'#6d28d9',Delphix:'#0369a1',SA:'#c2410c',DevTools:'#be185d',P4:'#15803d'};
+const BU_BG={Puppet:'#f5f3ff',Delphix:'#f0f9ff',SA:'#fff7ed',DevTools:'#fdf2f8',P4:'#f0fdf4'};
+const BU_BORDER={Puppet:'#ddd6fe',Delphix:'#bae6fd',SA:'#fed7aa',DevTools:'#fbcfe8',P4:'#bbf7d0'};
+const BU_DOT={Puppet:'dot-puppet',Delphix:'dot-delphix',SA:'dot-sa',DevTools:'dot-devtools',P4:'dot-p4'};
+const SL={S0:'S0 · Manual',S1:'S1 · AI Assisted',S2:'S2 · Single Agent',S3:'S3 · Multi-Agent','N/A':'N/A'};
+const SC={S0:'s0',S1:'s1',S2:'s2',S3:'s3','N/A':'sna'};
+let selBU='all',selType='all';
+const sc=s=>SC[s]||'sna', sl=s=>SL[s]||s||'—';
+function getTracks(d,t){
+  if(t==='cve')return[{label:'CVEs',cur:d.cve_cur,goal:d.cve_goal,target:d.cve_target}];
+  if(t==='pen')return[{label:'Pen Test',cur:d.pen_cur,goal:d.pen_goal,target:d.pen_target}];
+  if(t==='sup')return[{label:'Support',cur:d.sup_cur,goal:d.sup_goal,target:d.sup_target}];
+  return[{label:'CVEs',cur:d.cve_cur,goal:d.cve_goal,target:d.cve_target},{label:'Pen Test',cur:d.pen_cur,goal:d.pen_goal,target:d.pen_target},{label:'Support',cur:d.sup_cur,goal:d.sup_goal,target:d.sup_target}];
+}
+function filtered(){return DATA.filter(d=>selBU==='all'||d.bu===selBU)}
+function renderSummary(data){
+  const c={S0:0,S1:0,S2:0,g:0};
+  data.forEach(d=>getTracks(d,selType).filter(t=>t.cur&&t.cur!=='N/A'&&t.cur!=='').forEach(t=>{
+    if(t.cur==='S0')c.S0++;else if(t.cur==='S1')c.S1++;else if(t.cur==='S2'||t.cur==='S3')c.S2++;
+    if(t.cur&&t.goal&&t.cur===t.goal)c.g++;
+  }));
+  document.getElementById('summary-row').innerHTML=[
+    {l:'Products',v:data.length,s:'matching filters',col:'var(--accent)'},
+    {l:'At S0 · Manual',v:c.S0,s:'need uplift',col:'var(--s0)'},
+    {l:'At S1 · Assisted',v:c.S1,s:'in progress',col:'var(--s1)'},
+    {l:'At Goal Stage',v:c.g,s:'tracks at target',col:'var(--s2)'},
+  ].map(x=>`<div class="summary-card"><div class="sc-label">${x.l}</div><div class="sc-val" style="color:${x.col}">${x.v}</div><div class="sc-sub">${x.s}</div></div>`).join('');
+  document.getElementById('badge-count').textContent=data.length;
+}
+function renderBars(data){
+  document.getElementById('bu-bars').innerHTML=BU_ORDER.map(bu=>{
+    const bd=data.filter(d=>d.bu===bu);if(!bd.length)return'';
+    const s={S0:0,S1:0,S2:0,N:0};
+    bd.forEach(d=>getTracks(d,selType).forEach(t=>{const v=t.cur||'N/A';if(v==='S0')s.S0++;else if(v==='S1')s.S1++;else if(v==='S2'||v==='S3')s.S2++;else s.N++;}));
+    const tot=Object.values(s).reduce((a,b)=>a+b,0)||1,p=k=>Math.round(s[k]/tot*100);
+    return`<div class="bu-bar-card"><div class="bu-bar-header"><span class="pc-bu-dot ${BU_DOT[bu]}"></span>${bu}<span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)">${bd.length}p</span></div><div class="bar-track">${s.S0?`<div class="bar-seg" style="width:${p('S0')}%;background:var(--s0)"></div>`:''} ${s.S1?`<div class="bar-seg" style="width:${p('S1')}%;background:var(--s1)"></div>`:''} ${s.S2?`<div class="bar-seg" style="width:${p('S2')}%;background:var(--s2)"></div>`:''} ${s.N?`<div class="bar-seg" style="width:${p('N')}%;background:var(--na)"></div>`:''}</div><div class="bar-legend">${s.S0?`<div class="bar-legend-item"><span class="bar-legend-dot" style="background:var(--s0)"></span>S0:${s.S0}</div>`:''} ${s.S1?`<div class="bar-legend-item"><span class="bar-legend-dot" style="background:var(--s1)"></span>S1:${s.S1}</div>`:''} ${s.S2?`<div class="bar-legend-item"><span class="bar-legend-dot" style="background:var(--s2)"></span>S2:${s.S2}</div>`:''} ${s.N?`<div class="bar-legend-item"><span class="bar-legend-dot" style="background:var(--na)"></span>N/A:${s.N}</div>`:''}</div></div>`;
+  }).join('');
+}
+function makeCard(d){
+  const th=getTracks(d,selType).map(t=>{
+    const cur=t.cur||'N/A',goal=t.goal||'',isNA=cur==='N/A'||cur==='',hg=goal&&goal!=='—'&&goal!==''&&goal!=='N/A',ht=t.target&&t.target!=='—'&&t.target!=='';
+    if(isNA&&!hg)return`<div class="track-block"><div class="track-block-header"><span class="track-label">${t.label}</span><span class="track-na-badge">N/A</span></div></div>`;
+    return`<div class="track-block"><div class="track-block-header"><span class="track-label">${t.label}</span></div><div class="track-stages"><div class="track-stage-box"><span class="track-stage-box-label">Current</span><span class="stage-pill ${sc(cur)}">${sl(cur)}</span></div><div class="track-arrow">→</div><div class="track-stage-box"><span class="track-stage-box-label">Goal${ht?' · '+t.target:''}</span><span class="stage-pill ${sc(goal||'N/A')}">${hg?sl(goal):'—'}</span></div></div></div>`;
+  }).join('');
+  return`<div class="product-card"><div class="pc-header"><span class="pc-bu-dot ${BU_DOT[d.bu]}"></span><span class="pc-product">${d.product}</span></div><div class="pc-body">${th}${d.comment?`<div class="pc-comment">${d.comment}</div>`:''}</div></div>`;
+}
+function renderCards(data){
+  document.getElementById('product-count').textContent=`${data.length} shown`;
+  const g=document.getElementById('product-grid');
+  if(!data.length){g.innerHTML='<div class="no-results">No products match filters.</div>';return;}
+  let h='';
+  BU_ORDER.forEach(bu=>{
+    const bd=data.filter(d=>d.bu===bu);if(!bd.length)return;
+    h+=`<div class="bu-section" style="--bu-color:${BU_COLOR[bu]};--bu-bg:${BU_BG[bu]};--bu-border:${BU_BORDER[bu]}"><div class="bu-section-header"><span class="bu-section-dot"></span><span class="bu-section-name">${bu}</span><span class="bu-section-count">${bd.length} product${bd.length>1?'s':''}</span></div><div class="bu-section-grid">${bd.map(makeCard).join('')}</div></div>`;
+  });
+  g.innerHTML=h;
+}
+function pctBar(f,t,color){if(!t)return'<span style="color:var(--text3);font-size:10px">—</span>';const p=Math.round(f/t*100);return`<div class="pct-bar-wrap"><div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${p}%;background:${color}"></div></div><span class="pct-label">${p}%</span></div>`;}
+function renderUsageSummary(data){
+  const t=data.reduce((a,d)=>{a.cf+=d.cve_fixed;a.ct+=d.cve_total;a.pf+=d.pen_fixed;a.pt+=d.pen_total;a.sf+=d.sup_fixed;a.st+=d.sup_total;a.r+=d.runs;return a},{cf:0,ct:0,pf:0,pt:0,sf:0,st:0,r:0});
+  document.getElementById('usage-summary-row').innerHTML=[
+    {l:'CVEs Auto-fixed',v:`${t.cf}/${t.ct}`,s:`${t.ct?Math.round(t.cf/t.ct*100):0}% rate`,c:'var(--s0)'},
+    {l:'Pen Findings Fixed',v:`${t.pf}/${t.pt}`,s:`${t.pt?Math.round(t.pf/t.pt*100):0}% rate`,c:'var(--puppet)'},
+    {l:'Tickets Resolved',v:`${t.sf}/${t.st}`,s:`${t.st?Math.round(t.sf/t.st*100):0}% rate`,c:'var(--delphix)'},
+    {l:'Agent Runs/Week',v:t.r,s:'across all products',c:'var(--s2)'},
+  ].map(x=>`<div class="summary-card"><div class="sc-label">${x.l}</div><div class="sc-val" style="color:${x.c};font-size:22px">${x.v}</div><div class="sc-sub">${x.s}</div></div>`).join('');
+}
+function renderUsageContent(data){
+  let h='';
+  BU_ORDER.forEach(bu=>{
+    const bd=data.filter(d=>d.bu===bu);if(!bd.length)return;
+    const col=BU_COLOR[bu],bg=BU_BG[bu],bdr=BU_BORDER[bu];
+    const rows=bd.map(d=>`<tr><td class="col-product">${d.product}</td><td>${d.cve_fixed}/${d.cve_total||'—'}</td><td class="pct-bar-cell">${pctBar(d.cve_fixed,d.cve_total,'var(--s0)')}</td><td>${d.pen_total?d.pen_fixed+'/'+d.pen_total:'—'}</td><td class="pct-bar-cell">${pctBar(d.pen_fixed,d.pen_total,col)}</td><td>${d.sup_fixed}/${d.sup_total||'—'}</td><td class="pct-bar-cell">${pctBar(d.sup_fixed,d.sup_total,'var(--delphix)')}</td><td><span class="runs-badge">${d.runs}/wk</span></td></tr>`).join('');
+    h+=`<div class="usage-bu-section" style="--bu-color:${col};--bu-bg:${bg};--bu-border:${bdr}"><div class="bu-section-header"><span class="bu-section-dot"></span><span class="bu-section-name">${bu}</span><span class="bu-section-count">${bd.length} products</span></div><div class="usage-table-wrap"><table class="usage-table"><thead><tr><th class="col-product" rowspan="2">Product</th><th colspan="2" class="group-header" style="--bu-color:var(--s0);--bu-bg:#fef2f2">CVEs Fixed</th><th colspan="2" class="group-header" style="--bu-color:${col};--bu-bg:${bg}">Pen Findings</th><th colspan="2" class="group-header" style="--bu-color:var(--delphix);--bu-bg:#f0f9ff">Tickets Resolved</th><th class="group-header" style="--bu-color:var(--s2);--bu-bg:#f0fdf4">Runs/Wk</th></tr><tr><th>Count</th><th>%</th><th>Count</th><th>%</th><th>Count</th><th>%</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  });
+  document.getElementById('usage-content').innerHTML=h;
+}
+function renderUsage(){const data=selBU==='all'?USAGE:USAGE.filter(d=>d.bu===selBU);renderUsageSummary(data);renderUsageContent(data);}
+function render(){const data=filtered();renderSummary(data);renderBars(data);renderCards(data);}
+document.getElementById('bu-select').addEventListener('change',e=>{selBU=e.target.value;render();if(document.getElementById('tab-usage').classList.contains('active'))renderUsage();});
+document.getElementById('type-select').addEventListener('change',e=>{selType=e.target.value;render();});
+document.querySelectorAll('.tab-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById('tab-'+btn.dataset.tab).classList.add('active');if(btn.dataset.tab==='usage')renderUsage();});});
+render();
+</script>
